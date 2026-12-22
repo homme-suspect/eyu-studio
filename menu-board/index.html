@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu board animé · Eyu Studio</title>
+<meta name="description" content="Ta carte sur écran, vivante : trois télés au-dessus du comptoir, les plats qui bougent, les promos qui changent selon l'heure. Démo pour un snack fictif.">
+<link rel="canonical" href="https://eyustudio.fr/menu-board/">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Eyu Studio">
+<meta property="og:url" content="https://eyustudio.fr/menu-board/">
+<meta property="og:title" content="Menu board animé pour kebab et snack">
+<meta property="og:description" content="Ta carte sur écran, vivante. Les plats bougent, les promos changent selon l'heure, les prix se mettent à jour à distance.">
+<meta property="og:image" content="https://eyustudio.fr/menu-board/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../image/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../image/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root {
+  --on-dark: #f5f5f7; --on-dark-2: #a1a1a6; --ink-3: #86868b; --blue: #0071e3; --blue-h: #0077ed; --link-dark: #2997ff;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; color: var(--on-dark); font-family: var(--font); font-size: 17px; line-height: 1.47; letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; }
+a { color: var(--link-dark); text-decoration: none; }
+.top { width: min(1180px, 100% - 40px); margin: 0 auto; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+.logo { display: inline-flex; align-items: center; gap: 9px; color: inherit; font-weight: 600; letter-spacing: -0.022em; }
+.logo-mark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; padding-bottom: 2px; background: var(--on-dark); color: #000; font-weight: 700; line-height: 1; }
+.top .more { font-size: 14px; }
+.hero { text-align: center; padding: clamp(36px, 8vh, 90px) 20px 0; }
+.eyebrow { margin: 0 0 10px; color: var(--on-dark-2); font-size: 17px; font-weight: 600; }
+h1 { margin: 0; font-size: clamp(40px, 7vw, 80px); line-height: 1.04; font-weight: 700; letter-spacing: -0.045em; }
+h1 .soft { color: var(--ink-3); }
+h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; }
+h1 .wi { display: inline-block; }
+.lede { max-width: 640px; margin: 18px auto 0; color: var(--on-dark-2); font-size: clamp(17px, 2vw, 21px); line-height: 1.4; }
+.mur { position: relative; width: min(1840px, 100% - 40px); margin: clamp(40px, 7vh, 80px) auto 0; perspective: 1600px; }
+.ecrans { display: flex; gap: 1.2vw; }
+.ecrans > div { flex: 1 1 0; min-width: 0; }
+.tv { position: relative; aspect-ratio: 16 / 9; background: #0b0b0c; border-radius: .7vw; padding: .45vw; box-shadow: 0 2.4vw 5vw rgba(0,0,0,.7), inset 0 0 0 1px #2a2a2c; transform-origin: 50% 100%; }
+.tv iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: .25vw; background: #000; pointer-events: none; }
+.tv .off { position: absolute; inset: .45vw; border-radius: .25vw; background: #000; pointer-events: none; }
+.tv .off i { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #fff; transform: scaleX(0); }
+.tv a { position: absolute; inset: 0; border-radius: .7vw; }
+.tv-cap { margin-top: 14px; text-align: center; color: var(--ink-3); font-size: 13px; letter-spacing: .02em; }
+.lueur { position: absolute; left: 10%; right: 10%; top: 20%; bottom: -10%; background: radial-gradient(closest-side, rgba(240,138,36,.22), transparent); filter: blur(30px); pointer-events: none; z-index: -1; }
+.points { width: min(1180px, 100% - 40px); margin: clamp(60px, 10vh, 110px) auto 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+.points h3 { margin: 0 0 6px; font-size: 21px; line-height: 1.2; letter-spacing: -0.02em; }
+.points p { margin: 0; color: var(--on-dark-2); font-size: 17px; }
+.points .n { display: block; color: var(--ink-3); font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.cta { text-align: center; padding: clamp(60px, 10vh, 110px) 20px clamp(50px, 8vh, 90px); }
+.cta h2 { margin: 0; font-size: clamp(32px, 5vw, 56px); line-height: 1.06; letter-spacing: -0.04em; }
+.cta h2 .soft { color: var(--ink-3); }
+.cta-row { margin-top: 28px; display: flex; gap: 22px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 26px; border-radius: 980px; background: var(--blue); color: #fff; font-size: 17px; font-weight: 500; transition: background-color .25s, transform .3s; }
+.btn:hover { background: var(--blue-h); }
+.btn:active { transform: scale(.97); }
+.lien::after { content: " ›"; }
+.pied { border-top: 1px solid #1d1d1f; padding: 22px 20px 30px; text-align: center; color: var(--ink-3); font-size: 12px; }
+.pied a { color: inherit; }
+@media (max-width: 900px) { .points { grid-template-columns: 1fr 1fr; } }
+@media (orientation: portrait) {
+  .ecrans { flex-direction: column; gap: 34px; }
+  .tv { flex: none; width: 100%; border-radius: 2vw; padding: 1.3vw; }
+  .tv .off { inset: 1.3vw; }
+}
+@media (max-width: 560px) { .points { grid-template-columns: 1fr; gap: 26px; } }
+.js .anim { opacity: 0; }
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../" aria-label="Eyu Studio, accueil"><span class="logo-mark" aria-hidden="true">e</span>Eyu Studio</a>
+  <a class="more" href="../#besoin">Mon projet</a>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow anim">Menu board animé · kebab, snack, fast-food</p>
+    <h1><span class="w"><span class="wi">Ta</span></span> <span class="w"><span class="wi">carte</span></span> <span class="w"><span class="wi">sur</span></span> <span class="w"><span class="wi">écran.</span></span><br><span class="soft"><span class="w"><span class="wi">Vivante.</span></span></span></h1>
+    <p class="lede anim">Trois télés au-dessus du comptoir : la carte reste lisible en permanence, les plats bougent, et les promos changent toutes seules selon l'heure. Ici, une démo pour un snack fictif.</p>
+  </section>
+
+  <section class="mur" aria-label="Démo sur trois écrans">
+    <div class="lueur"></div>
+    <div class="ecrans">
+      <div>
+        <div class="tv"><iframe src="ecran.html?ecran=1" title="Écran 1 : kebabs et sauces" loading="eager"></iframe><span class="off"><i></i></span><a href="ecran.html?ecran=1" aria-label="Voir l'écran 1 en grand"></a></div>
+        <p class="tv-cap">Écran 1 · Kebabs et sauces</p>
+      </div>
+      <div>
+        <div class="tv"><iframe src="ecran.html?ecran=2" title="Écran 2 : tacos et à côté" loading="eager"></iframe><span class="off"><i></i></span><a href="ecran.html?ecran=2" aria-label="Voir l'écran 2 en grand"></a></div>
+        <p class="tv-cap">Écran 2 · Tacos et à côté</p>
+      </div>
+      <div>
+        <div class="tv"><iframe src="ecran.html?ecran=3" title="Écran 3 : promos" loading="eager"></iframe><span class="off"><i></i></span><a href="ecran.html?ecran=3" aria-label="Voir l'écran 3 en grand"></a></div>
+        <p class="tv-cap">Écran 3 · Promos selon l'heure</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="points" aria-label="Ce qui est compris">
+    <div class="anim"><span class="n">01</span><h3>Tes plats, tes prix.</h3><p>Ta carte, tes photos (ou des photos faites pour toi), tes couleurs. Rien de tout fait.</p></div>
+    <div class="anim"><span class="n">02</span><h3>Les promos à l'heure.</h3><p>Menu du midi à midi, offre du soir le soir. Ça change tout seul.</p></div>
+    <div class="anim"><span class="n">03</span><h3>Un prix change ?</h3><p>Tu me l'envoies, c'est à jour sur tes écrans dans la journée, sans toucher aux télés.</p></div>
+    <div class="anim"><span class="n">04</span><h3>Sur tes télés.</h3><p>Un petit boîtier branché derrière chaque télé. Ça démarre seul et ça tient même si le Wi-Fi coupe.</p></div>
+  </section>
+
+  <section class="cta">
+    <h2 class="anim">Le tien, sur mesure.<br><span class="soft">Pour ton snack.</span></h2>
+    <div class="cta-row anim">
+      <a class="btn" href="../?besoin=menuboard#besoin">Je veux le mien</a>
+      <a class="lien" href="ecran.html?ecran=3">Voir les promos en grand</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">Démo : snack, plats et prix fictifs. · <a href="../">Eyu Studio</a>, sites, flyers et écrans sur mesure.</footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+(() => {
+  if (!window.gsap) { document.documentElement.classList.remove("js"); return; }
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  tl.to(".eyebrow", { opacity: 1, duration: 0.8 }, 0.1)
+    .from("h1 .wi", { yPercent: 110, duration: 1, ease: "power4.out", stagger: 0.07 }, 0.15)
+    .to(".lede", { opacity: 1, duration: 0.9 }, 0.6)
+    .from(".tv", { y: 120, rotationX: 28, opacity: 0, duration: 1.2, stagger: 0.14 }, 0.55)
+    .from(".tv-cap", { opacity: 0, y: 10, duration: 0.6, stagger: 0.14 }, 1.3);
+  // chaque télé s'allume : un trait blanc s'étire, puis s'ouvre sur l'image
+  document.querySelectorAll(".tv .off").forEach((off, i) => {
+    const t = 1.35 + i * 0.25, trait = off.querySelector("i");
+    tl.to(trait, { scaleX: 1, duration: 0.22, ease: "power2.out" }, t)
+      .to(trait, { scaleY: 90, opacity: 0, duration: 0.35, ease: "power2.in" }, t + 0.22)
+      .to(off, { opacity: 0, duration: 0.35, ease: "power2.in" }, t + 0.24);
+  });
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    gsap.to(e.target, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" });
+    io.unobserve(e.target);
+  }), { threshold: 0.2 });
+  document.querySelectorAll(".points .anim, .cta .anim").forEach((el, i) => { gsap.set(el, { y: 30 }); io.observe(el); });
+})();
+</script>
+</body>
+</html>

@@ -315,13 +315,19 @@ window.eyuNeed = (() => {
   });
 
   // Les boutons des services choisissent le projet et ouvrent la suite.
-  $$("[data-need]").forEach((a) =>
-    a.addEventListener("click", () => {
-      $(`input[name="type"][value="${a.dataset.need}"]`, need).checked = true;
-      sync();
-      if (!need.classList.contains("is-done")) go(2);
-    })
-  );
+  // « menuboard » : c'est « Autre chose », avec la case Menu board déjà cochée.
+  const preset = (n) => {
+    const box = $(`input[name="type"][value="${n === "menuboard" ? "autre" : n}"]`, need);
+    if (!box) return;
+    box.checked = true;
+    if (n === "menuboard") $('input[name="autre_type"][value^="Un menu board"]', need).checked = true;
+    sync();
+    if (!need.classList.contains("is-done")) go(2);
+  };
+  $$("[data-need]").forEach((a) => a.addEventListener("click", () => preset(a.dataset.need)));
+  // Lien depuis la page de démo : eyustudio.fr/?besoin=menuboard#besoin
+  const venu = new URLSearchParams(location.search).get("besoin");
+  if (venu) preset(venu);
 
   need.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -739,6 +745,28 @@ baRange.addEventListener("input", () => {
   setBa(baRange.value);
 });
 
+// ---------- Menu board : la démo en direct ----------
+// Les trois écrans ne se chargent qu'à l'approche de la section et s'arrêtent quand on n'y est plus.
+(() => {
+  const sec = $(".mboard");
+  if (!sec || !("IntersectionObserver" in window)) return;
+  const frames = $$(".mb-tv iframe", sec);
+  let visible = false;
+  const regle = (f) => {
+    try { const g = f.contentWindow && f.contentWindow.gsap; if (g) visible ? g.globalTimeline.resume() : g.globalTimeline.pause(); } catch (err) {}
+  };
+  frames.forEach((f) => f.addEventListener("load", () => regle(f)));
+  new IntersectionObserver((es, io) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    frames.forEach((f) => f.src || (f.src = f.dataset.src));
+    io.disconnect();
+  }, { rootMargin: "900px 0px" }).observe(sec);
+  new IntersectionObserver((es) => {
+    visible = es[es.length - 1].isIntersecting;
+    frames.forEach(regle);
+  }, { rootMargin: "100px 0px" }).observe(sec);
+})();
+
 // ---------- Motion design : tout est lié au défilement, dans les deux sens ----------
 // On ne coupe pas les animations quand le téléphone demande « moins de mouvement » :
 // c'est un choix assumé pour ce site (comme camionpizza.net).
@@ -814,7 +842,7 @@ baRange.addEventListener("input", () => {
   };
 
   // Barre de navigation : sombre sur les sections noires, cachée en descendant.
-  $$(".flyers, .process").forEach((sec) =>
+  $$(".flyers, .process, .mboard").forEach((sec) =>
     ScrollTrigger.create({ trigger: sec, start: "top 40px", end: "bottom 110px", toggleClass: { targets: nav, className: "dark" } })
   );
   let navHidden = false;
@@ -918,7 +946,7 @@ baRange.addEventListener("input", () => {
 
   await pause();
   // ---- Sections noires : le panneau noir s'ouvre jusqu'aux bords, puis se referme ----
-  $$(".flyers, .process").forEach((sec) => {
+  $$(".flyers, .process, .mboard").forEach((sec) => {
     gsap.fromTo(sec, { "--cx": "3.5vw", "--ct": "72px", "--cr": "40px" }, { "--cx": "0vw", "--ct": "0px", "--cr": "0px", ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "top top", scrub: true } });
     gsap.fromTo(
       sec,
@@ -968,6 +996,19 @@ baRange.addEventListener("input", () => {
   capOut(2, 4.8);
   capIn(3, 5.6);
   ft.fromTo(".fly-cta", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 5.8).to({}, { duration: 0.6 });
+
+  await pause();
+  // ---- Menu board : les trois télés arrivent en se redressant, puis s'allument une à une ----
+  gsap.fromTo(".mb-tv", { y: () => vh(16), rotationX: 34, opacity: 0 }, { y: 0, rotationX: 0, opacity: 1, ease: "power2.out", stagger: 0.12, scrollTrigger: { trigger: ".mb-wall", start: "top 98%", end: "top 45%", scrub: 0.8 } });
+  const mbOn = gsap.timeline({ paused: true });
+  $$(".mb-off").forEach((off, i) => {
+    const t = i * 0.2, trait = $("i", off);
+    mbOn.fromTo(trait, { scaleX: 0, scaleY: 1, opacity: 1 }, { scaleX: 1, duration: 0.22, ease: "power2.out" }, t)
+      .to(trait, { scaleY: 90, opacity: 0, duration: 0.35, ease: "power2.in" }, t + 0.22)
+      .fromTo(off, { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in" }, t + 0.24);
+  });
+  ScrollTrigger.create({ trigger: ".mb-wall", start: "top 52%", onEnter: () => mbOn.play(), onLeaveBack: () => mbOn.reverse() });
+  gsap.fromTo(".mb-item figcaption, .mb-cta, .mb-note", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: ".mb-wall", start: "top 55%", toggleActions: "play none none reverse" } });
 
   await pause();
   // ---- Réalisations : défilement horizontal, cartes en 3D, inclinaison selon la vitesse ----
