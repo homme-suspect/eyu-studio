@@ -745,26 +745,32 @@ baRange.addEventListener("input", () => {
   setBa(baRange.value);
 });
 
-// ---------- Menu board : la démo en direct ----------
-// Les trois écrans ne se chargent qu'à l'approche de la section et s'arrêtent quand on n'y est plus.
+// ---------- Menu board : la démo ----------
+// Les écrans sont filmés (vidéos légères) : trois écrans en direct dans la page faisaient planter les téléphones.
+// Chaque vidéo se charge à l'approche de la section et ne tourne que quand sa télé est à l'écran.
 (() => {
   const sec = $(".mboard");
-  if (!sec || !("IntersectionObserver" in window)) return;
-  const frames = $$(".mb-tv iframe", sec);
-  let visible = false;
-  const regle = (f) => {
-    try { const g = f.contentWindow && f.contentWindow.gsap; if (g) visible ? g.globalTimeline.resume() : g.globalTimeline.pause(); } catch (err) {}
+  if (!sec) return;
+  const vids = $$(".mb-tv video", sec);
+  const charge = (v) => {
+    if (v.src) return;
+    v.poster = v.dataset.poster;
+    v.src = v.dataset.src;
   };
-  frames.forEach((f) => f.addEventListener("load", () => regle(f)));
+  const joue = (v) => {
+    charge(v);
+    v.muted = true;
+    const p = v.play();
+    if (p) p.catch(() => {});
+  };
+  if (!("IntersectionObserver" in window)) return vids.forEach(joue);
   new IntersectionObserver((es, io) => {
     if (!es.some((e) => e.isIntersecting)) return;
-    frames.forEach((f) => f.src || (f.src = f.dataset.src));
+    vids.forEach(charge);
     io.disconnect();
   }, { rootMargin: "900px 0px" }).observe(sec);
-  new IntersectionObserver((es) => {
-    visible = es[es.length - 1].isIntersecting;
-    frames.forEach(regle);
-  }, { rootMargin: "100px 0px" }).observe(sec);
+  const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? joue(e.target) : e.target.pause())), { rootMargin: "100px 0px" });
+  vids.forEach((v) => io.observe(v));
 })();
 
 // ---------- Motion design : tout est lié au défilement, dans les deux sens ----------

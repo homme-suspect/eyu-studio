@@ -14,6 +14,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   const url = new URL(req.url);
+  // vidéos : le navigateur les demande par morceaux (Range), on le laisse faire sans copie
+  if (req.headers.has("range") || /\.(mp4|webm)$/.test(url.pathname)) return;
   const frais = req.mode === "navigate" || /\.(html|js|css)$/.test(url.pathname);
   if (frais) {
     e.respondWith(
