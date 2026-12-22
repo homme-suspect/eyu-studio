@@ -46,11 +46,12 @@ const mailLink = (text) => `mailto:${CONTACT.email}?subject=${encodeURIComponent
 const reachable = (s) => /\S+@\S+\.\S+/.test(s) || s.replace(/\D/g, "").length >= 9;
 
 // FormSubmit envoie la demande par e-mail, sans serveur à nous.
-// Il est parfois lent : au bout de quelques secondes, on rassure le client.
+// Il est parfois très lent (78 s mesurées le 22/12/2026) : on rassure le client par étapes.
 async function sendMail(data, status) {
   if (!CONTACT.inbox) throw new Error("Pas de boîte de réception");
   status.textContent = "Envoi en cours…";
   const slow = setTimeout(() => (status.textContent = "Envoi en cours… encore quelques secondes, ne ferme pas la page."), 6000);
+  const slower = setTimeout(() => (status.textContent = "Envoi en cours… le service d'envoi est lent en ce moment, ça peut prendre jusqu'à 2 minutes. Ne ferme pas la page."), 25000);
   try {
     const res = await fetch(`https://formsubmit.co/ajax/${CONTACT.inbox}`, {
       method: "POST",
@@ -61,6 +62,7 @@ async function sendMail(data, status) {
     if (!res.ok || String(json.success) !== "true") throw new Error(json.message || `Erreur ${res.status}`);
   } finally {
     clearTimeout(slow);
+    clearTimeout(slower);
   }
 }
 
